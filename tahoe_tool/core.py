@@ -15,6 +15,7 @@ import math
 import os
 import random
 import time
+import types
 
 import numpy as np
 import pandas as pd
@@ -368,6 +369,33 @@ def make_job(path, gene_column=None, counts_layer=None, label_column=None):
             "counts_layer": counts_layer, "label_column": label_column}
 
 
+ONE_CYCLE_PCT_START = 0.1  # the built-in's warmup share (run_tahoe_x1.py:369)
+
+
+def one_cycle_pct_start(total_steps, pct_start=ONE_CYCLE_PCT_START):
+    """OneCycleLR's pct_start for a run of `total_steps` optimizer steps: the built-in's 0.1, except where that crashes.
+
+    PyTorch (2.5.1) ends the warmup at pct_start * total_steps - 1. With exactly 10 total steps that is step 0, a
+    zero-length phase, and building the scheduler divides by zero, so a run of 10 steps (5 epochs of 2 batches, say) failed
+    before its first batch. For that one total the share is 0.11 (a warmup of a tenth of a step); every other run keeps 0.1.
+    """
+    if abs(pct_start * total_steps - 1) < 1e-9:
+        return pct_start + 0.01
+    return pct_start
+
+
+def check_labels(labels, label_col):
+    """The built-in's class-count validation (check_obs_column: 2 or more labels, 5 or more cells each), run on the labels
+    as they are TRAINED on, i.e. after whitespace normalization (strip), whichever spelling `labels` arrives in.
+
+    The built-in ran it on the raw column, so "alpha" and " alpha" counted as two labels (and passed a 2-class check) and then
+    collapsed into one class in train(), or a class split by whitespace fell below the 5-cell minimum.
+    """
+    normalized = pd.Series(labels, dtype=object).astype(str).str.strip()
+    holder = types.SimpleNamespace(obs=pd.DataFrame({label_col: normalized}))  # check_obs_column reads .obs only
+    scio.check_obs_column(holder, label_col, "label", min_classes=2, min_per_class=5)
+
+
 def classifier_state(best_state, size, train_layers, classes, label_col):
     """The dict run_finetune saved as classifier.pt (run_tahoe_x1.py:410-418), which run_inference reads."""
     return {"format": CLASSIFIER_FORMAT, "model_size": size, "train_layers": train_layers, "classes": classes,
@@ -400,7 +428,7 @@ def train(*, counts_file, label_column, model_size, gene_column, counts_layer, h
     labelled = raw.notna() & (raw.astype(str).str.strip() != "")
     labels = raw[labelled].astype(str).str.strip().values
     classes = sorted(pd.unique(labels).tolist())
-    scio.check_obs_column(mapped[labelled.values], label_col, "label", min_classes=2, min_per_class=5)
+    check_labels(labels, label_col)
     if len(classes) > 1000:
         raise scio.InputError(f"The label column '{label_col}' has {len(classes)} labels; train on at most 1000.")
     class_index = {c: i for i, c in enumerate(classes)}
@@ -432,7 +460,8 @@ def train(*, counts_file, label_column, model_size, gene_column, counts_layer, h
     optimizer = torch.optim.AdamW(groups, weight_decay=0.01)
     steps = epochs * len(train_loader)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(
-        optimizer, max_lr=[g["lr"] for g in groups], total_steps=max(steps, 1), pct_start=0.1)
+        optimizer, max_lr=[g["lr"] for g in groups], total_steps=max(steps, 1),
+        pct_start=one_cycle_pct_start(max(steps, 1)))
     # Inverse-frequency weights so a rare cell type still moves the loss.
     freq = np.bincount(targets_all[train_idx], minlength=len(classes)).astype(np.float32)
     weights = torch.as_tensor(freq.sum() / (len(classes) * np.maximum(freq, 1)), device=device)

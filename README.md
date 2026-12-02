@@ -80,6 +80,11 @@ Only what the platform forces or tracking needs:
 - The serving job writes `predictions.csv` (the SDK's file) as well as the built-in's `cells.csv`; `results.h5ad`,
   `embeddings.npy` and `summary.json` are not declared as `producedOutputs` (a hand-written block that differs from the
   decorators fails the platform build).
+- Two fixes to inputs the built-in mishandled; every other run behaves as before. (1) The label check (at least 2 cell types, at
+  least 5 cells each) counts labels after stripping whitespace, as the training does: the built-in counted `alpha` and ` alpha`
+  as two types and then trained them as one. (2) A run of exactly 10 optimizer steps (for example 5 epochs of 2 batches) used
+  to crash building the learning-rate schedule (PyTorch divides by zero for a zero-length warmup at that total); it now
+  uses a warmup share of 0.11 instead of 0.1 for that one total.
 - Input errors print the built-in's `TamarindInputError:` message and exit 2.
 
 ## Build notes

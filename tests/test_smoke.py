@@ -107,11 +107,34 @@ def test_symbol_named_genes_go_through_the_gene_table(workspace, monkeypatch):
     assert summary["stats"]["gene_id_kind"] == "symbol" and summary["stats"]["genes_used"] == fixtures.N_GENES
 
 
-def test_input_errors_leave_with_the_marker_and_exit_2(workspace, monkeypatch, capsys):
+@pytest.mark.parametrize("variant, message", [
+    ("missing_column", "not in the cell metadata"),
+    # alpha / " alpha" are one class after stripping: the built-in counted them as two and trained a one-class model
+    ("labels_collapse_after_stripping", "at least 2 distinct values"),
+])
+def test_input_errors_leave_with_the_marker_and_exit_2(workspace, monkeypatch, capsys, variant, message):
     import train
 
-    monkeypatch.setenv("labelColumn", "no_such_column")
+    if variant == "missing_column":
+        monkeypatch.setenv("labelColumn", "no_such_column")
+    else:
+        labels = ["alpha" if i % 2 else " alpha" for i in range(150)]
+        monkeypatch.setenv("countsFile", fixtures.write_counts(workspace["tmp"] / "collapse.h5ad", labels=labels))
+        monkeypatch.setenv("epochs", "1")  # keeps the run short if the check ever lets it through
     with pytest.raises(SystemExit) as exc:
         train.main()
     assert exc.value.code == 2
-    assert "TamarindInputError: " in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "TamarindInputError: " in err and message in err
+
+
+def test_training_runs_when_epochs_times_batches_is_ten(workspace, monkeypatch):
+    """90 cells give 81 training cells = 2 batches of 64 per epoch; 5 epochs = 10 optimizer steps, where OneCycleLR's 0.1
+    warmup is a zero-length phase and the scheduler divided by zero before the first batch."""
+    import train
+
+    monkeypatch.setenv("countsFile", fixtures.write_counts(workspace["tmp"] / "ninety.h5ad", n_cells=90))
+    monkeypatch.setenv("epochs", "5")
+    train.main()
+    steps = [r["step"] for r in _records(workspace["run"] / "metrics.jsonl") if "step" in r and "val/macro_f1" in r]
+    assert sorted(set(steps)) == [2, 4, 6, 8, 10]  # five epochs of two steps; log_final repeats the best step once more

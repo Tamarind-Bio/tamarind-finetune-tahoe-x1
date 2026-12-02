@@ -102,8 +102,10 @@ def write_gene_table(path):
     return str(path)
 
 
-def write_counts(path, n_cells=150, seed=0, by_symbol=False, labelled=True):
-    """An .h5ad of raw integer counts: 3 cell types, each with its own block of high genes."""
+def write_counts(path, n_cells=150, seed=0, by_symbol=False, labelled=True, labels=None):
+    """An .h5ad of raw integer counts: 3 cell types, each with its own block of high genes.
+
+    `labels`: the obs cell_type column as written (default: the 3 types), e.g. with stray whitespace."""
     import anndata
     import pandas as pd
     import scipy.sparse as sp
@@ -116,7 +118,7 @@ def write_counts(path, n_cells=150, seed=0, by_symbol=False, labelled=True):
         base[np.ix_(types == t, np.arange(k * block, (k + 1) * block))] += rng.poisson(4, size=((types == t).sum(), block))
     obs = pd.DataFrame(index=[f"cell{i}" for i in range(n_cells)])
     if labelled:
-        obs["cell_type"] = types
+        obs["cell_type"] = types if labels is None else np.asarray(labels)
     genes = symbols() if by_symbol else ensembl_ids()
     anndata.AnnData(X=sp.csr_matrix(base.astype(np.float32)), obs=obs, var=pd.DataFrame(index=genes)).write_h5ad(path)
     return str(path)
