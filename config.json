@@ -1,0 +1,61 @@
+{
+  "displayName": "Tahoe-x1 Cell Type Classifier (fine-tune)",
+  "description": "Fine-tune Tahoe-x1 to classify the cell types of your own labelled single-cell RNA-seq data: a classifier head plus the last few transformer layers. Watch the training and validation curves live, compare runs, and use the trained model to label new count matrices (labels, confidence, embedding, UMAP). Human cells only.",
+  "gpuType": "L40S",
+  "memory": "32Gi",
+  "cpu": 4,
+  "estTime": "0:30:00",
+  "tags": [
+    "single-cell",
+    "scrna-seq",
+    "cell-type-annotation",
+    "foundation-model"
+  ],
+  "inputs": [
+    {
+      "name": "countsFile",
+      "type": "file",
+      "extension": [
+        "h5ad",
+        "h5",
+        "zip"
+      ],
+      "required": true,
+      "displayName": "Count matrix",
+      "descr": "Single-cell counts as an .h5ad file, a 10x .h5 file, or a zipped 10x MTX folder. Up to 5 GB and 100,000 cells. Use raw counts, not normalized values. Training needs each cell's type in the cell table (obs), which only an .h5ad file carries."
+    },
+    {
+      "name": "labelColumn",
+      "type": "text",
+      "required": true,
+      "displayName": "Cell type column",
+      "descr": "Cell-metadata column with the cell-type labels to learn. Cells with no label are left out of training."
+    },
+    {
+      "name": "modelSize",
+      "type": "dropdown",
+      "options": [
+        "70m",
+        "1b"
+      ],
+      "default": "1b",
+      "required": true,
+      "displayName": "Model size",
+      "descr": "70M or 1.3B parameters. Larger models give richer embeddings and take longer. The 3B model is not in this image (see the README)."
+    },
+    {
+      "name": "geneColumn",
+      "type": "text",
+      "required": false,
+      "displayName": "Gene ID column",
+      "descr": "Gene-metadata column that holds Ensembl IDs or gene symbols, if the gene names don't. Tahoe-x1 reads human genes."
+    },
+    {
+      "name": "countsLayer",
+      "type": "text",
+      "required": false,
+      "displayName": "Counts layer",
+      "descr": "Layer that holds the raw counts, if the main matrix holds normalized values."
+    }
+  ]
+}

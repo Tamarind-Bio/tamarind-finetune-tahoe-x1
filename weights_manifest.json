@@ -1,0 +1,61 @@
+{
+  "repo": "tahoebio/Tahoe-x1",
+  "revision": "d218a580b9c2500ae9dfc8367a398545e6f017a8",
+  "license": "apache-2.0 (the repo's model card)",
+  "sizes": {
+    "70m": {
+      "model.safetensors": {
+        "size": 284007620,
+        "sha256": "ee1cdfa841066b9bce9c3705b112b17a2b459750d20696cbfedc6a3c397686c9"
+      },
+      "vocab.json": {
+        "size": 1744966,
+        "sha256": "b5aff3f24211cc87867b83e5d2718e89d13941f7e3687838848d05466b997a84"
+      },
+      "collator_config.yml": {
+        "size": 219,
+        "sha256": "6a6f2dedb25d82431bf66dd96c92baaed8f0d31b66eac07eaee07dce72e7ee2b"
+      },
+      "model_config.yml": {
+        "size": 831,
+        "sha256": "4d60f10970f96caa2fa4f4bed993f5197c92567aba7e63b91a1ad46950137e01"
+      }
+    },
+    "1b": {
+      "model.safetensors": {
+        "size": 5415458164,
+        "sha256": "21f2afc7ee5ec88cadddd6743188aea590b89306c8f2538e137bf9dcacfc0260"
+      },
+      "vocab.json": {
+        "size": 1744966,
+        "sha256": "b5aff3f24211cc87867b83e5d2718e89d13941f7e3687838848d05466b997a84"
+      },
+      "collator_config.yml": {
+        "size": 219,
+        "sha256": "6a6f2dedb25d82431bf66dd96c92baaed8f0d31b66eac07eaee07dce72e7ee2b"
+      },
+      "model_config.yml": {
+        "size": 834,
+        "sha256": "bdb06962e494376ee8eaaca8620f0ee04cbd6750b5dafc4908061ab4ac8b9e35"
+      }
+    },
+    "3b": {
+      "model.safetensors": {
+        "size": 10868228196,
+        "sha256": "424911f1d7425001db3dc6792193ce6470b6b15ab7ec10a35267cc27bd46634c"
+      },
+      "vocab.json": {
+        "size": 1744985,
+        "sha256": "67afad54426a6871e3499bb61ad1a4dc65b87821ed6d2960ec8ed26d8947d9bc"
+      },
+      "collator_config.yml": {
+        "size": 382,
+        "sha256": "38863a6151038ae8392a9bf5271ea41d8131e97ff002b11dd491668d339a506a"
+      },
+      "model_config.yml": {
+        "size": 931,
+        "sha256": "e370fba480d7c09974e28fbeb0e95aabf750677afbbaefabee0e60d3a4a9d254"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: lint
+        run: uvx ruff check --line-length 120 .
+      - name: validate the custom-tool folder (local, no auth)
+        run: uvx --from tamarind-cli==0.7.1 tamarind --json custom-tools validate .
+      - name: unit and smoke tests (CPU, no Docker, no GPU, random-weight checkpoint generated in the test)
+        run: |
+          uv venv --python 3.11 "$RUNNER_TEMP/venv"
+          # the image's pins, minus the CUDA wheels (CPU torch here)
+          grep -v -i -E "^(torch|torchvision|triton|nvidia-)" constraints.txt > "$RUNNER_TEMP/constraints-cpu.txt"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" \
+            --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu \
+            -c "$RUNNER_TEMP/constraints-cpu.txt" \
+            torch==2.5.1 llm-foundry mosaicml mosaicml-streaming transformers scanpy anndata h5py umap-learn \
+            scikit-learn safetensors omegaconf boto3 pandas numpy scipy einops pytest "setuptools<81" \
+            https://github.com/Tamarind-Bio/tamarind-cli/archive/23aa8b33d5e0af24c53518a4eb9739329696eecf.tar.gz
+          # tahoe_x1 without its dependency list, as the image installs it
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" --no-deps \
+            https://github.com/tahoebio/tahoe-x1/archive/167cc19fce5888c7738b0f73f61cb4a8d3d1d457.tar.gz
+          NUMBA_CACHE_DIR="$RUNNER_TEMP/numba" "$RUNNER_TEMP/venv/bin/python" -m pytest tests -q
