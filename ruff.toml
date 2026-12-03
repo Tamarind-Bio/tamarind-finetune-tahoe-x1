@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+# The classic default set: the vendored Tamarind modules are kept as they are upstream, so no style rules.
+select = ["E4", "E7", "E9", "F"]

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+tamarind_run/
+out/
+*.egg-info/
+.DS_Store
+example_inputs/
+*.csv
+*.fasta
+*.fa
+*.sdf
+*.h5ad
