@@ -539,6 +539,24 @@ def _checked_matrix(matrix, n_obs, what):
     return matrix
 
 
+
+def coerce_object_columns(adata):
+    """Make `adata.obs`/`adata.var` writable as h5ad whatever pandas version the image resolved.
+
+    With pandas 3, anndata refuses an object-dtype column: `TypeError: Can't implicitly convert non-string
+    objects to strings`. It is the USER's own cell metadata that trips it -- a mixed string/number annotation,
+    or booleans with a missing value -- and it raises in write_h5ad, after every bit of compute, so the run
+    is lost at the last step. Pure strings are unaffected (pandas 3 gives them the new `str` dtype), which is
+    why clean fixtures never caught it. Each offending column becomes a categorical of strings, missing values
+    the empty string, which every anndata version writes and reads back.
+    """
+    for frame in (adata.obs, adata.var):
+        for name in list(frame.columns):
+            if frame[name].dtype == object:
+                column = frame[name]
+                frame[name] = pd.Categorical(column.astype(str).where(column.notna(), ""))
+    return adata
+
 def write_outputs(adata, out_dir, tool, model, embedding=None, labels=None, label_scores=None,
                   extra_summary=None, compute_umap=True, umap_basis=None):
     """Write the shared contract. `adata` is the cells as uploaded (all genes), in model row order.
@@ -614,6 +632,7 @@ def write_outputs(adata, out_dir, tool, model, embedding=None, labels=None, labe
         # carries it like a predicted one.
         values = result.obs[kept]
         table[kept] = values.astype(object).where(values.notna(), "").astype(str).values
+    coerce_object_columns(result)
     result.write_h5ad(os.path.join(out_dir, "results.h5ad"), compression="gzip")
     table.to_csv(os.path.join(out_dir, "cells.csv"), index=False)
     with open(os.path.join(out_dir, "summary.json"), "w") as fh:
