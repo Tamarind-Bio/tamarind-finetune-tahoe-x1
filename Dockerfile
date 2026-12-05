@@ -31,7 +31,7 @@ COPY --from=upstream /usr/lib/python3/dist-packages/flash_attn_2_cuda.cpython-31
 # built-in image ships. The SDK from a pinned commit of the public repo (PyPI 0.7.1 lacks tm.log_dataset and @tm.splitter).
 RUN pip install --no-deps https://github.com/tahoebio/tahoe-x1/archive/167cc19fce5888c7738b0f73f61cb4a8d3d1d457.tar.gz \
     && pip install -c /tmp/constraints.txt \
-        https://github.com/Tamarind-Bio/tamarind-cli/archive/23aa8b33d5e0af24c53518a4eb9739329696eecf.tar.gz \
+        https://github.com/Tamarind-Bio/tamarind-cli/archive/c8aca7ebf7a488032334caa7f3eb719caeb75183.tar.gz \
     && python -c "import tahoe_x1, llmfoundry, composer, flash_attn, scanpy, tamarind; print('env ok', flash_attn.__version__)"
 
 # Checkpoints and the Ensembl-to-symbol gene table, baked OUTSIDE /app (uploaded source replaces /app). Every file is pinned to
