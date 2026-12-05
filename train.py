@@ -56,6 +56,9 @@ def main():
         )
     except scio.InputError as exc:
         scio.fail(exc)
+    # The pretrained checkpoint this run started from, spelled as the public Hugging Face repository the image bakes it
+    # from does (weights_manifest.json, bake_weights.py), not as the form labels it.
+    tm.base_model(f"tahoebio/Tahoe-x1/{result['model_size']}-model")
     # Final numbers at the best checkpoint's step, so the registered model carries them (step-less scores do not).
     tm_track.log_final(result["best_metrics"], result["best_step"])
     summary = {k: result[k] for k in ("best_epoch", "best_step", "model_size", "epochs", "train_layers", "classes",

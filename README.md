@@ -116,7 +116,7 @@ uv venv --python 3.11 .venv
 grep -v -i -E "^(torch|torchvision|triton|nvidia-)" constraints.txt > /tmp/constraints-cpu.txt
 uv pip install --python .venv/bin/python -c /tmp/constraints-cpu.txt torch==2.5.1 llm-foundry mosaicml mosaicml-streaming \
   transformers scanpy anndata h5py umap-learn scikit-learn safetensors omegaconf boto3 pandas numpy scipy einops pytest "setuptools<81" \
-  https://github.com/Tamarind-Bio/tamarind-cli/archive/23aa8b33d5e0af24c53518a4eb9739329696eecf.tar.gz
+  https://github.com/Tamarind-Bio/tamarind-cli/archive/c8aca7ebf7a488032334caa7f3eb719caeb75183.tar.gz
 uv pip install --python .venv/bin/python --no-deps https://github.com/tahoebio/tahoe-x1/archive/167cc19fce5888c7738b0f73f61cb4a8d3d1d457.tar.gz
 .venv/bin/python -m pytest tests -q
 ```
