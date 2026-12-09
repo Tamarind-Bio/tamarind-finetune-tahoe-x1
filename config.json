@@ -22,14 +22,16 @@
       ],
       "required": true,
       "displayName": "Count matrix",
-      "descr": "Single-cell counts as an .h5ad file, a 10x .h5 file, or a zipped 10x MTX folder. Up to 5 GB and 100,000 cells. Use raw counts, not normalized values. Training needs each cell's type in the cell table (obs), which only an .h5ad file carries."
+      "descr": "Single-cell counts as an .h5ad file, a 10x .h5 file, or a zipped 10x MTX folder. Up to 5 GB and 100,000 cells. Use raw counts, not normalized values. Training needs each cell's type in the cell table (obs), which only an .h5ad file carries.",
+      "example": "singlecell-pbmc-example.h5ad"
     },
     {
       "name": "labelColumn",
       "type": "text",
       "required": true,
       "displayName": "Cell type column",
-      "descr": "Cell-metadata column with the cell-type labels to learn. Cells with no label are left out of training."
+      "descr": "Cell-metadata column with the cell-type labels to learn. Cells with no label are left out of training.",
+      "example": "cell_type"
     },
     {
       "name": "modelSize",
@@ -41,14 +43,16 @@
       "default": "1b",
       "required": true,
       "displayName": "Model size",
-      "descr": "70M or 1.3B parameters. Larger models give richer embeddings and take longer. The 3B model is not in this image (see the README)."
+      "descr": "70M or 1.3B parameters. Larger models give richer embeddings and take longer. The 3B model is not in this image (see the README).",
+      "optionsDescr": {"70m": {"displayName": "70M"}, "1b": {"displayName": "1.3B"}}
     },
     {
       "name": "geneColumn",
       "type": "text",
       "required": false,
       "displayName": "Gene ID column",
-      "descr": "Gene-metadata column that holds Ensembl IDs or gene symbols, if the gene names don't. Tahoe-x1 reads human genes."
+      "descr": "Gene-metadata column that holds Ensembl IDs or gene symbols, if the gene names don't. Tahoe-x1 reads human genes.",
+      "example": "gene_ids"
     },
     {
       "name": "countsLayer",
